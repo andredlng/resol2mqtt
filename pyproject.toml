@@ -10,9 +10,16 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE.md" }
 dependencies = [
-    "iot-daemonize",
-    "requests>=2.31.0",
+    "iot-daemonize>=0.1,<0.2",
+    "requests>=2.31.0,<3",
 ]
+
+[project.optional-dependencies]
+dev = ["ruff==0.17.8"]
+
+[tool.uv]
+# iot-daemonize sets no limits, and Renovate merges updates of the lock file by itself
+constraint-dependencies = ["bottle<0.14", "paho-mqtt<3"]
 
 [project.scripts]
 resol2mqtt = "resol2mqtt.__main__:main"
