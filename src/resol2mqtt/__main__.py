@@ -13,10 +13,9 @@ import re
 import time
 import traceback
 
-import requests
-
 import iot_daemonize
 import iot_daemonize.configuration as configuration
+import requests
 
 config = None
 sensor_states = {}
@@ -56,7 +55,9 @@ def detect_resol_device():
                 elif 'dl2' in product:
                     detected_device_type = 'dl2'
                 else:
-                    logging.info("Unknown product type: {}, defaulting to vbus".format(product))
+                    logging.info(
+                        "Unknown product type: {}, defaulting to vbus".format(product)
+                    )
                     detected_device_type = 'vbus'
 
                 logging.info("Device type: {}".format(detected_device_type))
@@ -66,7 +67,7 @@ def detect_resol_device():
         detected_device_type = 'vbus'
         return True
 
-    except requests.RequestException as e:
+    except requests.RequestException:
         logging.error(traceback.format_exc())
         return False
 
@@ -294,14 +295,23 @@ def polling_loop(stop):
         resol_detect_retries = int(config.resol_detect_retries or 10)
         resol_detect_retry_delay = int(config.resol_detect_retry_delay or 10)
         for attempt in range(1, resol_detect_retries + 1):
-            logging.info("Device detection attempt {}/{}".format(attempt, resol_detect_retries))
+            logging.info(
+                "Device detection attempt {}/{}".format(attempt, resol_detect_retries)
+            )
             if detect_resol_device():
                 break
             if attempt < resol_detect_retries:
-                logging.info("Retrying device detection in {} seconds...".format(resol_detect_retry_delay))
+                logging.info(
+                    "Retrying device detection in {} seconds...".format(
+                        resol_detect_retry_delay
+                    )
+                )
                 time.sleep(resol_detect_retry_delay)
             else:
-                logging.error("Failed to detect Resol device after all retries, defaulting to vbus")
+                logging.error(
+                    "Failed to detect Resol device after all retries, "
+                    "defaulting to vbus"
+                )
                 detected_device_type = 'vbus'
     else:
         detected_device_type = config.resol_device_type
@@ -340,10 +350,14 @@ def polling_loop(stop):
             if (isinstance(e, requests.HTTPError) and e.response is not None
                     and e.response.status_code == 404
                     and config.resol_device_type == 'auto'):
-                logging.info("HTTP 404 with auto-detected device type '{}'"
-                             " - re-running device detection".format(detected_device_type))
+                logging.info(
+                    "HTTP 404 with auto-detected device type '{}'"
+                    " - re-running device detection".format(detected_device_type)
+                )
                 if detect_resol_device():
-                    logging.info("Device re-detected as: {}".format(detected_device_type))
+                    logging.info(
+                        "Device re-detected as: {}".format(detected_device_type)
+                    )
                     retry_count = 0
                     continue
 
@@ -354,7 +368,7 @@ def polling_loop(stop):
             else:
                 time.sleep(retry_delay)
 
-        except Exception as e:
+        except Exception:
             logging.error(traceback.format_exc())
             time.sleep(retry_delay)
 
@@ -366,12 +380,20 @@ def main():
         program='resol2mqtt',
         description='Bridge between Resol devices and MQTT'
     )
-    config.add_config_arg('mqtt_clientid', flags='--mqtt_clientid', default='resol2mqtt',
-                         help='The MQTT client ID. Default is resol2mqtt.')
+    config.add_config_arg(
+        'mqtt_clientid',
+        flags='--mqtt_clientid',
+        default='resol2mqtt',
+        help='The MQTT client ID. Default is resol2mqtt.',
+    )
     config.add_config_arg('mqtt_topic', flags='--mqtt_topic', default='resol',
                          help='The MQTT base topic. Default is resol.')
-    config.add_config_arg('config', flags=['-c', '--config'], default='/etc/resol2mqtt.conf',
-                         help='Configuration file. Default is /etc/resol2mqtt.conf.')
+    config.add_config_arg(
+        'config',
+        flags=['-c', '--config'],
+        default='/etc/resol2mqtt.conf',
+        help='Configuration file. Default is /etc/resol2mqtt.conf.',
+    )
     config.add_config_arg('resol_host', flags='--resol_host',
                          help='Resol device hostname or IP.')
     config.add_config_arg('resol_port', flags='--resol_port', default=80,
@@ -382,12 +404,24 @@ def main():
                          help='Resol device password. Default is admin.')
     config.add_config_arg('resol_api_key', flags='--resol_api_key', default='',
                          help='Resol API key for DL2/DL3 filter.')
-    config.add_config_arg('resol_device_type', flags='--resol_device_type', default='auto',
-                         help='Device type: auto, km2, dl2plus, dl2, dl3, vbus. Default is auto.')
-    config.add_config_arg('resol_detect_retries', flags='--resol_detect_retries', default=10,
-                         help='Max device detection retries. Default is 10.')
-    config.add_config_arg('resol_detect_retry_delay', flags='--resol_detect_retry_delay', default=10,
-                         help='Delay between detection retries in seconds. Default is 10.')
+    config.add_config_arg(
+        'resol_device_type',
+        flags='--resol_device_type',
+        default='auto',
+        help='Device type: auto, km2, dl2plus, dl2, dl3, vbus. Default is auto.',
+    )
+    config.add_config_arg(
+        'resol_detect_retries',
+        flags='--resol_detect_retries',
+        default=10,
+        help='Max device detection retries. Default is 10.',
+    )
+    config.add_config_arg(
+        'resol_detect_retry_delay',
+        flags='--resol_detect_retry_delay',
+        default=10,
+        help='Delay between detection retries in seconds. Default is 10.',
+    )
     config.add_config_arg('scan_interval', flags='--scan_interval', default=300,
                          help='Scan interval in seconds. Default is 300.')
 
